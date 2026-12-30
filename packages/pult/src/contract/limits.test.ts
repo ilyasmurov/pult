@@ -150,6 +150,35 @@ describe("contract/limits: баланс", () => {
       "2026-11-21",
     );
   });
+
+  it("балансы OpenRouter и DeepSeek из API старше суток тоже неизвестны, 23 часа — свежи", () => {
+    for (const source of ["openrouter", "deepseek"] as const) {
+      const fresh = makeResource({
+        id: `${source}-fresh`,
+        balance: {
+          amount: 10,
+          dailySpend: 2,
+          recordedAt: daysAgoIso(23),
+          source,
+        },
+      });
+      const stale = makeResource({
+        id: `${source}-stale`,
+        balance: {
+          amount: 10,
+          dailySpend: 2,
+          recordedAt: daysAgoIso(25),
+          source,
+        },
+      });
+      expect(isBalanceFresh(fresh.balance!, NOW)).toBe(true);
+      expect(isBalanceFresh(stale.balance!, NOW)).toBe(false);
+      expect(resourceDueDate(fresh, NOW)).toBe("2026-11-22");
+      expect(resourceDueDate(stale, NOW)).toBeNull();
+      expect(withBalanceDue(fresh, NOW).paidUntil).toBe("2026-11-22");
+      expect(withBalanceDue(stale, NOW).paidUntil).toBeNull();
+    }
+  });
 });
 
 describe("contract/limits: свежесть лимита модели", () => {

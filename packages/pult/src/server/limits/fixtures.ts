@@ -58,6 +58,33 @@ export const RECORDED_TEAMCLAUDE = {
   unknownTiers: [],
 };
 
+// OpenRouter: GET /api/v1/credits (выдуманные числа для тестов).
+export const RECORDED_OPENROUTER = {
+  data: {
+    total_credits: 10,
+    total_usage: 3.25,
+  },
+};
+
+// DeepSeek: GET /user/balance (выдуманные числа для тестов).
+export const RECORDED_DEEPSEEK = {
+  is_available: true,
+  balance_infos: [
+    {
+      currency: "CNY",
+      total_balance: "0.00",
+      granted_balance: "0.00",
+      topped_up_balance: "0.00",
+    },
+    {
+      currency: "USD",
+      total_balance: "8.00",
+      granted_balance: "0.00",
+      topped_up_balance: "8.00",
+    },
+  ],
+};
+
 // Timeweb Cloud: GET /api/v1/account/finances.
 export const RECORDED_TIMEWEB = {
   finances: {

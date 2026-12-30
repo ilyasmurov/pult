@@ -241,10 +241,11 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
           hub,
           spaces,
           ownerSub: config.ownerSub,
+          secretsKey,
           now,
           ...(options.limits ?? {}),
         })
-      : createLimitsPoller({ db, now, ...(options.limits ?? {}) });
+      : createLimitsPoller({ db, now, secretsKey, ...(options.limits ?? {}) });
   const logger = resolvePultLogger(options.logger, [
     alertRuntime.webhookUrl,
     alertConfig.smtp?.pass,

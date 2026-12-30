@@ -43,9 +43,12 @@ export function balanceDueDate(balance: Balance): string | null {
   return fromDayNumber(toDayNumber(balance.recordedAt) + days);
 }
 
-/** Свеж ли баланс: ручной не стареет, полученный опросом — старше суток неизвестен. */
+/**
+ * Свеж ли баланс: ручной не стареет, полученный опросом по API (Timeweb,
+ * OpenRouter, DeepSeek) — старше суток неизвестен.
+ */
 export function isBalanceFresh(balance: Balance, now: Date): boolean {
-  if (balance.source !== "timeweb") return true;
+  if (balance.source === undefined || balance.source === "manual") return true;
   return isReadingFresh(balance.recordedAt, now);
 }
 
@@ -66,7 +69,7 @@ export function resourceDueDate(resource: Resource, now: Date): string | null {
 /**
  * Записать действующий срок баланса в `paidUntil` (для хранения и ответа API).
  * С `now` учитывает свежесть источника тем же правилом, что `resourceDueDate`:
- * устаревший Timeweb-баланс срока не имеет. Без `now` — только арифметика.
+ * устаревший API-баланс срока не имеет. Без `now` — только арифметика.
  */
 export function withBalanceDue(resource: Resource, now?: Date): Resource {
   if (resource.kind !== "balance" || resource.balance === null || resource.balance === undefined) {

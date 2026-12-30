@@ -37,6 +37,14 @@ export const resourcePaymentSchema = z.enum(["auto", "manual"]);
 export const resourceOwnershipSchema = z.enum(["own", "other"]);
 export const currencySchema = z.enum(["RUB", "USD", "EUR"]);
 
+export const balanceSourceSchema = z.enum([
+  "manual",
+  "timeweb",
+  "openrouter",
+  "deepseek",
+]);
+export type BalanceSource = z.infer<typeof balanceSourceSchema>;
+
 /**
  * Остаток и скорость расхода для баланса сервиса. Баланс — прогноз:
  * `amount` денег хватает на `amount / dailySpend` дней от `recordedAt`.
@@ -46,9 +54,9 @@ export const balanceSchema = z.object({
   // `null` — расход неизвестен; ноль — тоже «срока нет» (деления на ноль нет).
   dailySpend: z.number().finite().nonnegative().nullable(),
   recordedAt: isoDateTime,
-  // `timeweb` — число пришло опросом API и стареет за сутки; ручное/старое
-  // без поля не стареет, срок считается от даты записи.
-  source: z.enum(["manual", "timeweb"]).optional(),
+  // `timeweb`, `openrouter`, `deepseek` — число пришло опросом API и стареет
+  // за сутки; ручное/старое без поля не стареет, срок считается от даты записи.
+  source: balanceSourceSchema.optional(),
 });
 
 export const resourceSchema = z.object({

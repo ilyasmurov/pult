@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { parseTeamClaudeQuota, TEAMCLAUDE_WINDOWS } from "./teamclaude.js";
 import { parseTimewebFinances } from "./timeweb.js";
-import { RECORDED_TEAMCLAUDE, RECORDED_TIMEWEB } from "./fixtures.js";
+import { parseOpenRouterCredits } from "./openrouter.js";
+import { parseDeepSeekBalance } from "./deepseek.js";
+import {
+  RECORDED_DEEPSEEK,
+  RECORDED_OPENROUTER,
+  RECORDED_TEAMCLAUDE,
+  RECORDED_TIMEWEB,
+} from "./fixtures.js";
 
 describe("server/limits: записанные ответы", () => {
   it("TeamClaude: окна и время сброса разобраны; ответ без одного из окон не роняет остальные", () => {
@@ -109,5 +116,51 @@ describe("server/limits: записанные ответы", () => {
 
     expect(() => parseTimewebFinances({})).toThrow(/finances/);
     expect(() => parseTimewebFinances({ finances: { currency: "RUB" } })).toThrow(/balance/);
+  });
+
+  it("OpenRouter: остаток = total_credits - total_usage, ноль при перерасходе, кривые поля — ошибка", () => {
+    expect(parseOpenRouterCredits(RECORDED_OPENROUTER)).toEqual({
+      amount: 6.75,
+      currency: "USD",
+    });
+    expect(
+      parseOpenRouterCredits({ data: { total_credits: "10", total_usage: "3" } }),
+    ).toEqual({ amount: 7, currency: "USD" });
+    expect(
+      parseOpenRouterCredits({ data: { total_credits: 2, total_usage: 3 } }),
+    ).toEqual({ amount: 0, currency: "USD" });
+    for (const bad of [
+      {},
+      { data: {} },
+      { data: { total_credits: "bad", total_usage: 0 } },
+      { data: { total_credits: 10, total_usage: "bad" } },
+      { data: { total_credits: Number.NaN, total_usage: 0 } },
+      { data: { total_credits: true, total_usage: 0 } },
+      { data: { total_credits: -1, total_usage: 0 } },
+    ]) {
+      expect(() => parseOpenRouterCredits(bad)).toThrow(/OpenRouter/);
+    }
+  });
+
+  it("DeepSeek: берём только USD из balance_infos, чужую валюту и мусор не пересчитываем", () => {
+    expect(parseDeepSeekBalance(RECORDED_DEEPSEEK)).toEqual({
+      amount: 8,
+      currency: "USD",
+    });
+    expect(
+      parseDeepSeekBalance({
+        balance_infos: [{ currency: "usd", total_balance: 9.5 }],
+      }),
+    ).toEqual({ amount: 9.5, currency: "USD" });
+    for (const bad of [
+      {},
+      { balance_infos: [] },
+      { balance_infos: [{ currency: "CNY", total_balance: "100.00" }] },
+      { balance_infos: [{ currency: "USD", total_balance: "bad" }] },
+      { balance_infos: [{ currency: "USD", total_balance: true }] },
+      { balance_infos: [{ currency: "USD", total_balance: "-1" }] },
+    ]) {
+      expect(() => parseDeepSeekBalance(bad)).toThrow(/DeepSeek/);
+    }
   });
 });

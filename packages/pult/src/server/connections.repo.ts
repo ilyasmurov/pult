@@ -86,6 +86,17 @@ export function deleteConnection(db: PultDb, service: ServiceId): boolean {
   return Number(result.changes) > 0;
 }
 
+/** Записать время и исход последнего опроса; ключ и тело ответа сюда не идут. */
+export function recordConnectionPoll(
+  db: PultDb,
+  service: ServiceId,
+  input: { polledAt: string; pollResult: string },
+): void {
+  db.raw
+    .prepare("UPDATE connections SET polled_at = ?, poll_result = ? WHERE service = ?")
+    .run(input.polledAt, input.pollResult, service);
+}
+
 /**
  * Расшифрованный ключ — только для опроса на сервере; в ответы API и MCP его
  * не отдавать. null — подключения нет или ключ не расшифровывается.

@@ -12,6 +12,8 @@ export {
   type TeamClaudeWindowName,
 } from "./teamclaude.js";
 export { parseTimewebFinances, type ParsedTimewebFinances } from "./timeweb.js";
+export { parseOpenRouterCredits, type ParsedOpenRouterCredits } from "./openrouter.js";
+export { parseDeepSeekBalance, type ParsedDeepSeekBalance } from "./deepseek.js";
 export {
   LIMITS_POLL_INTERVAL_MS,
   createLimitsPoller,
